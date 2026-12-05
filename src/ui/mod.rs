@@ -1,0 +1,7 @@
+pub mod editor;
+use crate::app::App;
+use ratatui::{buffer::Buffer, layout::Rect};
+
+pub fn render(app: &App, area: Rect, buf: &mut Buffer) -> Option<(u16, u16)> {
+    editor::render_editor(area, buf, app)
+}

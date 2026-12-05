@@ -1,0 +1,33 @@
+use crate::app::App;
+
+pub fn up(app: &mut App) {
+    app.cursor.1 = app.cursor.1.saturating_sub(1);
+    update_x(app);
+}
+
+pub fn down(app: &mut App) {
+    if app.cursor.1 < app.document.lines_len() - 1 {
+        app.cursor.1 = (app.cursor.1).saturating_add(1);
+        update_x(app);
+    }
+}
+
+pub fn left(app: &mut App) {
+    app.cursor.0 = app.cursor.0.saturating_sub(1);
+    app.wcursor = app.cursor.0
+}
+
+pub fn right(app: &mut App) {
+    if app.cursor.0 < app.document.line_len(app.cursor.1) - 1 {
+        app.cursor.0 = app.cursor.0.saturating_add(1);
+        app.wcursor = app.cursor.0
+    }
+}
+
+pub fn update_x(app: &mut App) {
+    if app.wcursor > app.document.line_len(app.cursor.1) - 1 {
+        app.cursor.0 = app.document.line_len(app.cursor.1) - 1
+    } else {
+        app.cursor.0 = app.wcursor
+    }
+}

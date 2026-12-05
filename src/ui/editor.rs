@@ -1,0 +1,26 @@
+use ratatui::{
+    buffer::Buffer,
+    layout::Rect,
+    symbols::border,
+    widgets::{Block, Paragraph, Widget},
+};
+
+use crate::app::App;
+
+pub fn render_editor(area: Rect, buf: &mut Buffer, app: &App) -> Option<(u16, u16)> {
+    let block = Block::bordered()
+        .border_set(border::THICK)
+        .title_top(" Rvim ")
+        .title_bottom(format!(" {} ", app.path));
+
+    let inner_area = block.inner(area);
+    let cursor = (
+        (inner_area.x as usize + (app.cursor.0 - app.document.scroll_offset.0)) as u16,
+        (inner_area.y as usize + (app.cursor.1 - app.document.scroll_offset.1)) as u16,
+    );
+
+    block.render(area, buf);
+    Paragraph::new(app.document.get_text(inner_area.height)).render(inner_area, buf);
+
+    Some(cursor)
+}
