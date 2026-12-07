@@ -20,7 +20,8 @@ pub fn render_editor(area: Rect, buf: &mut Buffer, app: &App) -> Option<(u16, u1
     );
 
     block.render(area, buf);
-    Paragraph::new(app.document.get_text(inner_area.height)).render(inner_area, buf);
+    Paragraph::new(app.document.get_text(inner_area.height, inner_area.width))
+        .render(inner_area, buf);
 
     Some(cursor)
 }

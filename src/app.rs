@@ -7,6 +7,7 @@ use crate::ui;
 use crate::{action::Action, args};
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
+use crossterm::terminal;
 use ratatui::{DefaultTerminal, Frame};
 
 pub struct App {
@@ -14,9 +15,15 @@ pub struct App {
     pub document: Document,
     pub path: String,
     pub cursor: (usize, usize),
-    pub wcursor: usize,
+    pub wanted_cursor: usize,
+    term_size: (u16, u16),
     pub state: State,
 }
+
+// left border+right border and top border+bott border
+const BORDER_SIZE: (u16, u16) = (2, 2);
+const MARGIN_X: usize = 8;
+const MARGIN_Y: usize = 4;
 
 impl App {
     pub fn new() -> Self {
@@ -24,13 +31,15 @@ impl App {
         let document = Document::new(&path);
         let state = State::Normal;
         let cursor = (0, 0);
-        let wcursor = 0;
+        let wanted_cursor = 0;
+        let term_size = terminal::size().unwrap();
         Self {
             exit: false,
             document,
             path,
             cursor,
-            wcursor,
+            wanted_cursor,
+            term_size,
             state,
         }
     }
@@ -96,5 +105,35 @@ impl App {
             Action::Normal => self.state = State::Normal,
             Action::Tick => {}
         }
+
+        // updating scroll offset
+        self.term_size = terminal::size().unwrap();
+        self.term_size.0 = self.term_size.0.saturating_sub(BORDER_SIZE.0);
+        self.term_size.1 = self.term_size.1.saturating_sub(BORDER_SIZE.1);
+
+        let view_height = self.term_size.1 as usize;
+        let mut scroll_y = self.document.scroll_offset.1;
+        let cursor_y = self.cursor.1;
+
+        let view_width = self.term_size.0 as usize;
+        let mut scroll_x = self.document.scroll_offset.0;
+        let cursor_x = self.cursor.0;
+
+        //horizontal scroll
+        if cursor_x >= (scroll_x + view_width).saturating_sub(MARGIN_X) {
+            scroll_x = cursor_x.saturating_sub(view_width.saturating_sub(MARGIN_X))
+        } else if cursor_x.saturating_sub(MARGIN_X) < scroll_x {
+            scroll_x = cursor_x.saturating_sub(MARGIN_X);
+        }
+
+        // vertical scroll
+        if cursor_y >= (scroll_y + view_height).saturating_sub(MARGIN_Y) {
+            scroll_y = cursor_y.saturating_sub(view_height.saturating_sub(MARGIN_Y));
+        } else if cursor_y.saturating_sub(MARGIN_Y) < scroll_y {
+            scroll_y = cursor_y.saturating_sub(MARGIN_Y);
+        }
+
+        self.document.scroll_offset.0 = scroll_x;
+        self.document.scroll_offset.1 = scroll_y;
     }
 }

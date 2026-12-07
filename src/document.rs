@@ -21,7 +21,7 @@ impl Document {
         Rope::from_reader(BufReader::new(File::open(path).ok()?)).ok()
     }
 
-    pub fn get_text(&self, height: u16) -> Vec<Line<'static>> {
+    pub fn get_text(&self, height: u16, width: u16) -> Vec<Line<'static>> {
         let total_lines = self.lines_len();
         let start = self.scroll_offset.1.min(total_lines);
         let end = start + (height as usize).min(total_lines);
@@ -32,12 +32,34 @@ impl Document {
                 let len = line_slice.len_chars();
                 let trimmed = if len > 0 && line_slice.char(len - 1) == '\n' {
                     if len > 1 && line_slice.char(len - 2) == '\r' {
-                        line_slice.slice(..len - 2).to_string()
+                        let line_s = line_slice.slice(..len - 2);
+
+                        line_s
+                            .slice(
+                                self.scroll_offset.0.min(line_s.len_chars())
+                                    ..(width as usize + self.scroll_offset.0)
+                                        .min(line_s.len_chars()),
+                            )
+                            .to_string()
                     } else {
-                        line_slice.slice(..len - 1).to_string()
+                        let line_s = line_slice.slice(..len - 1);
+
+                        line_s
+                            .slice(
+                                self.scroll_offset.0.min(line_s.len_chars())
+                                    ..(width as usize + self.scroll_offset.0)
+                                        .min(line_s.len_chars()),
+                            )
+                            .to_string()
                     }
                 } else {
-                    line_slice.to_string()
+                    line_slice
+                        .slice(
+                            self.scroll_offset.0.min(line_slice.len_chars())
+                                ..(width as usize + self.scroll_offset.0)
+                                    .min(line_slice.len_chars()),
+                        )
+                        .to_string()
                 };
 
                 Line::from(trimmed)
