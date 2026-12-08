@@ -107,7 +107,7 @@ impl App {
         }
 
         // updating scroll offset
-        self.term_size = terminal::size().unwrap();
+        self.term_size = terminal::size().unwrap_or(self.term_size);
         self.term_size.0 = self.term_size.0.saturating_sub(BORDER_SIZE.0);
         self.term_size.1 = self.term_size.1.saturating_sub(BORDER_SIZE.1);
 
