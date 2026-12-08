@@ -128,7 +128,8 @@ impl App {
 
         // vertical scroll
         if cursor_y >= (scroll_y + view_height).saturating_sub(MARGIN_Y) {
-            scroll_y = cursor_y.saturating_sub(view_height.saturating_sub(MARGIN_Y));
+            scroll_y = (cursor_y.saturating_sub(view_height.saturating_sub(MARGIN_Y)))
+                .min(self.document.lines_len().saturating_sub(view_height))
         } else if cursor_y.saturating_sub(MARGIN_Y) < scroll_y {
             scroll_y = cursor_y.saturating_sub(MARGIN_Y);
         }
