@@ -1,4 +1,4 @@
-use std::{io, time::Duration};
+use std::io;
 
 use crate::document::Document;
 use crate::modes::normal;
@@ -21,7 +21,7 @@ pub struct App {
 }
 
 // left border+right border and top border+bott border
-const BORDER_SIZE: (u16, u16) = (2, 2);
+const BORDER_SIZE: u16 = 2;
 const MARGIN_X: usize = 8;
 const MARGIN_Y: usize = 4;
 
@@ -58,16 +58,22 @@ impl App {
     }
 
     fn handle_events(&mut self) -> io::Result<()> {
-        if event::poll(Duration::from_millis(16))? {
-            if let Event::Key(key) = event::read()?
-                && key.kind == KeyEventKind::Press
-            {
-                let action = self.map_key_to_action(key);
-                self.update(action);
+        match event::read()? {
+            Event::Key(key) => {
+                if key.kind == KeyEventKind::Press {
+                    let action = self.map_key_to_action(key);
+                    self.update(action);
+                    self.update_scroll()
+                }
             }
-        } else {
-            self.update(Action::Tick);
+            Event::Resize(width, height) => {
+                self.term_size.0 = width;
+                self.term_size.1 = height;
+                self.update_scroll()
+            }
+            _ => {}
         }
+
         Ok(())
     }
 
@@ -93,31 +99,14 @@ impl App {
         }
     }
 
-    fn update(&mut self, action: Action) {
-        match action {
-            Action::Quit => self.exit = true,
-            Action::Down => normal::down(self),
-            Action::Up => normal::up(self),
-            Action::Left => normal::left(self),
-            Action::Right => normal::right(self),
-            Action::Insert => self.state = State::Insert,
-            Action::Command => self.state = State::Command,
-            Action::Normal => self.state = State::Normal,
-            Action::Tick => {}
-        }
-
-        // updating scroll offset
-        self.term_size = terminal::size().unwrap_or(self.term_size);
-        self.term_size.0 = self.term_size.0.saturating_sub(BORDER_SIZE.0);
-        self.term_size.1 = self.term_size.1.saturating_sub(BORDER_SIZE.1);
-
-        let view_height = self.term_size.1 as usize;
-        let mut scroll_y = self.document.scroll_offset.1;
-        let cursor_y = self.cursor.1;
-
-        let view_width = self.term_size.0 as usize;
+    fn update_scroll(&mut self) {
+        let view_width = self.term_size.0.saturating_sub(BORDER_SIZE) as usize;
         let mut scroll_x = self.document.scroll_offset.0;
         let cursor_x = self.cursor.0;
+
+        let view_height = self.term_size.1.saturating_sub(BORDER_SIZE) as usize;
+        let mut scroll_y = self.document.scroll_offset.1;
+        let cursor_y = self.cursor.1;
 
         //horizontal scroll
         if cursor_x >= (scroll_x + view_width).saturating_sub(MARGIN_X) {
@@ -136,5 +125,19 @@ impl App {
 
         self.document.scroll_offset.0 = scroll_x;
         self.document.scroll_offset.1 = scroll_y;
+    }
+
+    fn update(&mut self, action: Action) {
+        match action {
+            Action::Quit => self.exit = true,
+            Action::Down => normal::down(self),
+            Action::Up => normal::up(self),
+            Action::Left => normal::left(self),
+            Action::Right => normal::right(self),
+            Action::Insert => self.state = State::Insert,
+            Action::Command => self.state = State::Command,
+            Action::Normal => self.state = State::Normal,
+            Action::Tick => {}
+        }
     }
 }

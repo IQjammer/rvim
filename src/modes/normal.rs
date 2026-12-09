@@ -7,7 +7,7 @@ pub fn up(app: &mut App) {
 
 pub fn down(app: &mut App) {
     if app.cursor.1 < app.document.lines_len() - 1 {
-        app.cursor.1 = (app.cursor.1).saturating_add(1);
+        app.cursor.1 = app.cursor.1.saturating_add(1);
         update_x(app);
     }
 }
