@@ -13,8 +13,10 @@ pub fn down(app: &mut App) {
 }
 
 pub fn left(app: &mut App) {
-    app.cursor.0 = app.cursor.0.saturating_sub(1);
-    app.wanted_cursor = app.cursor.0
+    if app.cursor.0 >= 1 {
+        app.cursor.0 = app.cursor.0.saturating_sub(1);
+        app.wanted_cursor = app.cursor.0
+    }
 }
 
 pub fn right(app: &mut App) {
