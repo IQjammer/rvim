@@ -20,10 +20,13 @@ pub struct App {
     pub state: State,
 }
 
-// left border+right border and top border+bott border
+// every border is 1px thin.
+// left + right = 2px (or top + bot)
 const BORDER_SIZE: u16 = 2;
-const MARGIN_X: usize = 8;
-const MARGIN_Y: usize = 4;
+
+// in future it'll be changeble
+const MARGIN_X: usize = 8; // letters before scroll
+const MARGIN_Y: usize = 4; // lines before scroll
 
 impl App {
     pub fn new() -> Self {

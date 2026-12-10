@@ -32,25 +32,10 @@ impl Document {
             .map(|line_idx| {
                 let line_slice = self.rope.line(line_idx);
 
-                let len = line_slice.len_chars();
                 let scroll_x = self.scroll_offset.0;
-                let mut visible_len = len;
-
-                if len > 0
-                    && (line_slice.char(len.saturating_sub(1)) == '\n'
-                        || line_slice.char(len.saturating_sub(1)) == '\r')
-                {
-                    visible_len -= 1;
-                    if len > 1
-                        && (line_slice.char(len.saturating_sub(2)) == '\r'
-                            || line_slice.char(len.saturating_sub(2)) == '\n')
-                    {
-                        visible_len -= 1;
-                    }
-                }
+                let visible_len = self.line_len(line_idx);
 
                 let trimmed = line_slice
-                    .slice(..visible_len)
                     .slice(scroll_x.min(visible_len)..(width + scroll_x).min(visible_len))
                     .to_string();
 
@@ -64,6 +49,24 @@ impl Document {
     }
 
     pub fn line_len(&self, idx: usize) -> usize {
-        self.rope.line(idx).len_chars()
+        let line = self.rope.line(idx);
+        let len = line.len_chars();
+        let mut stripped_len = len;
+
+        if len > 0
+            && (line.char(len.saturating_sub(1)) == '\n'
+                || line.char(len.saturating_sub(1)) == '\r')
+        {
+            stripped_len -= 1;
+
+            if len > 1
+                && (line.char(len.saturating_sub(2)) == '\r'
+                    || line.char(len.saturating_sub(2)) == '\n')
+            {
+                stripped_len -= 1;
+            }
+        }
+
+        stripped_len
     }
 }
