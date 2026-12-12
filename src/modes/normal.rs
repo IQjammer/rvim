@@ -21,7 +21,7 @@ pub fn left(app: &mut App) {
 
 pub fn right(app: &mut App) {
     if app.cursor.0 < app.document.line_len(app.cursor.1).saturating_sub(1) {
-        app.cursor.0 -= 1;
+        app.cursor.0 += 1;
         app.wanted_cursor = app.cursor.0
     }
 }
