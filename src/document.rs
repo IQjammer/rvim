@@ -45,7 +45,13 @@ impl Document {
     }
 
     pub fn lines_len(&self) -> usize {
-        self.rope.len_lines()
+        let mut len = self.rope.len_lines();
+
+        if len > 1 && self.rope.line(len - 1).len_chars() < 1 {
+            len -= 1;
+        }
+
+        len
     }
 
     pub fn line_len(&self, idx: usize) -> usize {
