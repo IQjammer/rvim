@@ -1,5 +1,6 @@
 use crate::app::App;
 
+// VimMotion
 pub fn up(app: &mut App) {
     app.cursor.1 = app.cursor.1.saturating_sub(1);
     update_x(app);
@@ -32,4 +33,9 @@ pub fn update_x(app: &mut App) {
     } else {
         app.cursor.0 = app.wanted_cursor
     }
+}
+
+// Text editing
+pub fn remove_char(app: &mut App) {
+    app.document.remove_char(app.cursor);
 }

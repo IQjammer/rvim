@@ -1,6 +1,7 @@
 use std::io;
 
 use crate::document::Document;
+use crate::modes::insert;
 use crate::modes::normal;
 use crate::modes::state::State;
 use crate::ui;
@@ -90,11 +91,18 @@ impl App {
                 KeyCode::Char('l') => Action::Right,
                 KeyCode::Char('i') => Action::Insert,
                 KeyCode::Char(':') => Action::Command,
+                KeyCode::Char('x') => Action::RemoveChar,
                 _ => Action::Tick,
             }
         } else if self.state == State::Insert {
             match key.code {
                 KeyCode::Esc => Action::Normal,
+                KeyCode::Char(c) => Action::InsertChar(c),
+                KeyCode::Down => Action::Down,
+                KeyCode::Up => Action::Up,
+                KeyCode::Left => Action::Left,
+                KeyCode::Right => Action::Right,
+                KeyCode::Backspace => Action::RemoveChar,
                 _ => Action::Tick,
             }
         } else {
@@ -130,17 +138,58 @@ impl App {
         self.document.scroll_offset.1 = scroll_y;
     }
 
-    fn update(&mut self, action: Action) {
-        match action {
-            Action::Quit => self.exit = true,
-            Action::Down => normal::down(self),
-            Action::Up => normal::up(self),
-            Action::Left => normal::left(self),
-            Action::Right => normal::right(self),
-            Action::Insert => self.state = State::Insert,
-            Action::Command => self.state = State::Command,
-            Action::Normal => self.state = State::Normal,
-            Action::Tick => {}
+    fn update_cursor(&mut self) {
+        // updating cursor_x
+        if self.state != State::Insert
+            && self.cursor.0 > self.document.line_len(self.cursor.1).saturating_sub(1)
+        {
+            self.cursor.0 = self.document.line_len(self.cursor.1).saturating_sub(1)
         }
+
+        // updating cursor_y
+        if self.cursor.1 > self.document.lines_len().saturating_sub(1) {
+            self.cursor.1 = self
+                .cursor
+                .1
+                .saturating_sub(self.cursor.1 - self.document.lines_len().saturating_sub(1))
+        }
+    }
+
+    fn update(&mut self, action: Action) {
+        if self.state == State::Normal {
+            match action {
+                Action::Quit => self.exit = true,
+                Action::Down => normal::down(self),
+                Action::Up => normal::up(self),
+                Action::Left => normal::left(self),
+                Action::Right => normal::right(self),
+                Action::Insert => {
+                    self.state = State::Insert;
+                }
+                Action::Command => self.state = State::Command,
+                Action::RemoveChar => {
+                    normal::remove_char(self);
+                }
+                _ => {}
+            }
+        }
+        if self.state == State::Insert {
+            match action {
+                Action::Quit => {
+                    self.state = State::Normal;
+                }
+                Action::InsertChar(c) => todo!(),
+                Action::RemoveChar => {
+                    insert::remove_char(self);
+                }
+                Action::Normal => self.state = State::Normal,
+                Action::Down => insert::down(self),
+                Action::Up => insert::up(self),
+                Action::Left => insert::left(self),
+                Action::Right => insert::right(self),
+                _ => {}
+            }
+        }
+        self.update_cursor();
     }
 }

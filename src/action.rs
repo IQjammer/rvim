@@ -4,6 +4,8 @@ pub enum Action {
     Left,
     Right,
     Insert,
+    InsertChar(char),
+    RemoveChar,
     Command,
     Normal,
     Quit,

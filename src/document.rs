@@ -44,6 +44,26 @@ impl Document {
             .collect()
     }
 
+    pub fn remove_char(&mut self, cursor: (usize, usize)) {
+        let idx = self.rope.line_to_char(cursor.1) + cursor.0;
+
+        let stripped_len = self.line_len(cursor.1);
+
+        if cursor.0 < stripped_len {
+            self.rope.remove(idx..idx + 1);
+        }
+    }
+
+    pub fn backspace(&mut self, cursor: (usize, usize)) {
+        let idx = self.rope.line_to_char(cursor.1) + cursor.0;
+
+        let stripped_len = self.line_len(cursor.1) + 1;
+
+        if cursor.0 < stripped_len {
+            self.rope.remove(idx.saturating_sub(1)..idx);
+        }
+    }
+
     pub fn lines_len(&self) -> usize {
         let mut len = self.rope.len_lines();
 
