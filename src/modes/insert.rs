@@ -35,7 +35,15 @@ pub fn update_x(app: &mut App) {
 }
 
 pub fn remove_char(app: &mut App) {
-    app.document.backspace(app.cursor);
-    app.cursor.0 = app.cursor.0.saturating_sub(1);
-    app.wanted_cursor = app.cursor.0
+    if app.cursor.0 == 0 && app.cursor.1 != 0 {
+        let local_wanted = app.document.line_len(app.cursor.1.saturating_sub(1));
+        app.document.backspace(app.cursor);
+        app.cursor.1 = app.cursor.1.saturating_sub(1);
+        app.cursor.0 = local_wanted;
+        app.wanted_cursor = app.cursor.0
+    } else {
+        app.document.backspace(app.cursor);
+        app.cursor.0 = app.cursor.0.saturating_sub(1);
+        app.wanted_cursor = app.cursor.0
+    }
 }

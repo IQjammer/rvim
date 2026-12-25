@@ -56,10 +56,14 @@ impl Document {
 
     pub fn backspace(&mut self, cursor: (usize, usize)) {
         let idx = self.rope.line_to_char(cursor.1) + cursor.0;
+        let line = self.rope.line(cursor.1.saturating_sub(1));
 
         let stripped_len = self.line_len(cursor.1) + 1;
+        let diff = (line.len_chars() + 1) - stripped_len;
 
-        if cursor.0 < stripped_len {
+        if cursor.0 == 0 && cursor.0 < stripped_len {
+            self.rope.remove(idx.saturating_sub(diff)..idx);
+        } else if cursor.0 != 0 && cursor.0 < stripped_len {
             self.rope.remove(idx.saturating_sub(1)..idx);
         }
     }
