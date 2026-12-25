@@ -64,6 +64,7 @@ impl Document {
         if cursor.0 == 0 && cursor.0 < stripped_len {
             self.rope.remove(idx.saturating_sub(diff)..idx);
         } else if cursor.0 != 0 && cursor.0 < stripped_len {
+            let idx = self.rope.line_to_char(cursor.1.saturating_sub(1)) + cursor.0;
             self.rope.remove(idx.saturating_sub(1)..idx);
         }
     }

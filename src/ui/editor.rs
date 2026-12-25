@@ -11,7 +11,7 @@ pub fn render_editor(area: Rect, buf: &mut Buffer, app: &App) -> Option<(u16, u1
     let block = Block::bordered()
         .border_set(border::THICK)
         .title_top(" Rvim ")
-        .title_bottom(format!(" {} ", app.path));
+        .title_bottom(format!(" {} {}:{}", app.path, app.cursor.1, app.cursor.0));
 
     let inner_area = block.inner(area);
     let cursor = (
