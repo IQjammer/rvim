@@ -147,7 +147,7 @@ impl App {
         }
 
         // updating cursor_y
-        if self.cursor.1 > self.document.lines_len().saturating_sub(1) {
+        if self.cursor.1 > self.document.lines_len() {
             self.cursor.1 = self
                 .cursor
                 .1

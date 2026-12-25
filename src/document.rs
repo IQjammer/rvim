@@ -58,13 +58,14 @@ impl Document {
         let idx = self.rope.line_to_char(cursor.1) + cursor.0;
         let line = self.rope.line(cursor.1.saturating_sub(1));
 
-        let stripped_len = self.line_len(cursor.1) + 1;
-        let diff = (line.len_chars() + 1) - stripped_len;
+        let prev_stripped_len = self.line_len(cursor.1.saturating_sub(1));
+        let diff = (line.len_chars()) - prev_stripped_len;
 
-        if cursor.0 == 0 && cursor.0 < stripped_len {
+        let stripped_len = self.line_len(cursor.1) + 1;
+
+        if cursor.0 == 0 && cursor.0 < prev_stripped_len {
             self.rope.remove(idx.saturating_sub(diff)..idx);
         } else if cursor.0 != 0 && cursor.0 < stripped_len {
-            let idx = self.rope.line_to_char(cursor.1.saturating_sub(1)) + cursor.0;
             self.rope.remove(idx.saturating_sub(1)..idx);
         }
     }
@@ -72,7 +73,7 @@ impl Document {
     pub fn lines_len(&self) -> usize {
         let mut len = self.rope.len_lines();
 
-        if len > 1 && self.rope.line(len - 1).len_chars() < 1 {
+        if len > 1 && self.rope.line(len).len_chars() < 1 {
             len -= 1;
         }
 
