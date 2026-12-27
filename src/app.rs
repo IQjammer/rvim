@@ -98,6 +98,7 @@ impl App {
             match key.code {
                 KeyCode::Esc => Action::Normal,
                 KeyCode::Char(c) => Action::InsertChar(c),
+                KeyCode::Enter => Action::InsertChar('\n'),
                 KeyCode::Down => Action::Down,
                 KeyCode::Up => Action::Up,
                 KeyCode::Left => Action::Left,
@@ -178,7 +179,17 @@ impl App {
                 Action::Quit => {
                     self.state = State::Normal;
                 }
-                Action::InsertChar(c) => todo!(),
+                Action::InsertChar(c) => {
+                    self.document.typing(self.cursor, c);
+                    if c != '\n' {
+                        self.cursor.0 += 1;
+                        self.wanted_cursor = self.cursor.0;
+                    } else {
+                        self.cursor.1 += 1;
+                        self.cursor.0 = 0;
+                        self.wanted_cursor = self.cursor.0;
+                    }
+                }
                 Action::RemoveChar => {
                     insert::remove_char(self);
                 }

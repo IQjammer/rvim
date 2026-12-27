@@ -70,10 +70,16 @@ impl Document {
         }
     }
 
+    pub fn typing(&mut self, cursor: (usize, usize), char: char) {
+        let idx = self.rope.line_to_char(cursor.1) + cursor.0;
+
+        self.rope.insert_char(idx, char);
+    }
+
     pub fn lines_len(&self) -> usize {
         let mut len = self.rope.len_lines();
 
-        if len > 1 && self.rope.line(len).len_chars() < 1 {
+        if len > 1 && self.rope.line(len.saturating_sub(1)).len_chars() < 1 {
             len -= 1;
         }
 
