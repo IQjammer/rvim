@@ -7,6 +7,7 @@ pub enum Action {
     InsertChar(char),
     RemoveChar,
     Command,
+    SendCommand,
     Normal,
     Quit,
     Tick,

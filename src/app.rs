@@ -1,6 +1,7 @@
 use std::io;
 
 use crate::document::Document;
+use crate::modes::command;
 use crate::modes::insert;
 use crate::modes::normal;
 use crate::modes::state::State;
@@ -107,7 +108,11 @@ impl App {
                 _ => Action::Tick,
             }
         } else {
-            todo!()
+            match key.code {
+                KeyCode::Char(c) => Action::InsertChar(c),
+                KeyCode::Enter => Action::SendCommand,
+                _ => Action::Tick,
+            }
         }
     }
 
@@ -167,14 +172,13 @@ impl App {
                 Action::Insert => {
                     self.state = State::Insert;
                 }
-                Action::Command => self.state = State::Command,
+                Action::Command => self.state = State::Command(String::from("")),
                 Action::RemoveChar => {
                     normal::remove_char(self);
                 }
                 _ => {}
             }
-        }
-        if self.state == State::Insert {
+        } else if self.state == State::Insert {
             match action {
                 Action::Quit => {
                     self.state = State::Normal;
@@ -198,6 +202,19 @@ impl App {
                 Action::Up => insert::up(self),
                 Action::Left => insert::left(self),
                 Action::Right => insert::right(self),
+                _ => {}
+            }
+        } else {
+            match action {
+                Action::InsertChar(c) => {
+                    if let State::Command(buffer) = &mut self.state {
+                        buffer.push(c);
+                    }
+                }
+                Action::SendCommand => {
+                    todo!();
+                    self.state = State::Normal
+                }
                 _ => {}
             }
         }

@@ -6,6 +6,8 @@ use ratatui::{
 };
 
 use crate::app::App;
+use crate::modes::state::State;
+use crate::ui::command_bar;
 
 pub fn render_editor(area: Rect, buf: &mut Buffer, app: &App) -> Option<(u16, u16)> {
     let block = Block::bordered()
@@ -23,5 +25,9 @@ pub fn render_editor(area: Rect, buf: &mut Buffer, app: &App) -> Option<(u16, u1
     Paragraph::new(app.document.get_text(inner_area.height, inner_area.width))
         .render(inner_area, buf);
 
-    Some(cursor)
+    if app.state != State::Insert && app.state != State::Normal {
+        command_bar::render_command_bar(inner_area, buf, app)
+    } else {
+        Some(cursor)
+    }
 }

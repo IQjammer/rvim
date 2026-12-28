@@ -2,5 +2,5 @@
 pub enum State {
     Normal,
     Insert,
-    Command,
+    Command(String),
 }
