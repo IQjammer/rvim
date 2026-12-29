@@ -1,7 +1,8 @@
 use ratatui::text::Line;
 use ropey::Rope;
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{self, Write};
+use std::io::{BufReader, BufWriter};
 
 pub struct Document {
     rope: Rope,
@@ -68,6 +69,12 @@ impl Document {
         } else if cursor.0 != 0 && cursor.0 < stripped_len {
             self.rope.remove(idx.saturating_sub(1)..idx);
         }
+    }
+
+    pub fn write(&self, path: &String) -> Result<(), io::Error> {
+        let mut save = BufWriter::new(File::create(path)?);
+        self.rope.write_to(&mut save)?;
+        save.flush()
     }
 
     pub fn typing(&mut self, cursor: (usize, usize), char: char) {

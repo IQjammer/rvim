@@ -1,7 +1,7 @@
 use std::io;
 
 use crate::document::Document;
-use crate::modes::command;
+use crate::modes;
 use crate::modes::insert;
 use crate::modes::normal;
 use crate::modes::state::State;
@@ -20,6 +20,7 @@ pub struct App {
     pub wanted_cursor: usize,
     term_size: (u16, u16),
     pub state: State,
+    pub status: Result<(), io::Error>,
 }
 
 // every border is 1px thin.
@@ -38,6 +39,7 @@ impl App {
         let cursor = (0, 0);
         let wanted_cursor = 0;
         let term_size = terminal::size().unwrap();
+        let status = Ok(());
         Self {
             exit: false,
             document,
@@ -46,6 +48,7 @@ impl App {
             wanted_cursor,
             term_size,
             state,
+            status,
         }
     }
 
@@ -109,6 +112,7 @@ impl App {
             }
         } else {
             match key.code {
+                KeyCode::Esc => Action::Quit,
                 KeyCode::Char(c) => Action::InsertChar(c),
                 KeyCode::Enter => Action::SendCommand,
                 _ => Action::Tick,
@@ -161,6 +165,30 @@ impl App {
         }
     }
 
+    fn execute_command(&mut self, command: String) -> Option<()> {
+        match command.as_str() {
+            "q" => self.exit = true,
+            "w" => {
+                let result = modes::command::write(self);
+
+                if result.is_err() {
+                    self.status = result
+                }
+            }
+            "wq" => {
+                let result = modes::command::write(self);
+
+                if result.is_err() {
+                    self.status = result
+                } else {
+                    self.exit = true
+                }
+            }
+            _ => {}
+        }
+        Some(())
+    }
+
     fn update(&mut self, action: Action) {
         if self.state == State::Normal {
             match action {
@@ -206,15 +234,22 @@ impl App {
             }
         } else {
             match action {
+                Action::Quit => self.state = State::Normal,
+
                 Action::InsertChar(c) => {
                     if let State::Command(buffer) = &mut self.state {
                         buffer.push(c);
                     }
                 }
+
                 Action::SendCommand => {
-                    todo!();
+                    if let State::Command(buffer) = &mut self.state {
+                        let command = buffer.to_string();
+                        self.execute_command(command);
+                    }
                     self.state = State::Normal
                 }
+
                 _ => {}
             }
         }

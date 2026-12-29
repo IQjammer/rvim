@@ -1,5 +1,6 @@
 pub mod command_bar;
 pub mod editor;
+pub mod notification;
 use crate::app::App;
 use ratatui::{buffer::Buffer, layout::Rect};
 
